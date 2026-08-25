@@ -1,0 +1,50 @@
+@{
+    ViewData["Title"] = "Already Applied";
+}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body text-center p-5">
+
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-circle-fill text-warning"
+                           style="font-size:70px;"></i>
+                    </div>
+
+                    <h2 class="text-warning mb-3">
+                        Already Applied
+                    </h2>
+
+                    <p class="lead">
+                        You have already submitted an application for this job.
+                    </p>
+
+                    <hr />
+
+                    <a asp-controller="Job"
+                       asp-action="Index"
+                       class="btn btn-primary me-2">
+                        Browse Jobs
+                    </a>
+
+                    <a asp-controller="Application"
+                       asp-action="MyApplications"
+                       class="btn btn-success">
+                        My Applications
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

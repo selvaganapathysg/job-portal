@@ -21,4 +21,8 @@ public class Job
     public bool IsPublished { get; set; }
 
     public string Category { get; set; } = string.Empty;
+
+    public Guid EmployerId { get; set; }
+
+    public Employer? Employer { get; set; }
 }

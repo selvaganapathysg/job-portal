@@ -5,9 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JobApi.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class EmployerController: ControllerBase
+public class EmployerController : Controller
 {
     private readonly AppDbContext _context;
 
@@ -16,37 +14,62 @@ public class EmployerController: ControllerBase
         _context = context;
     }
 
-    [HttpGet]
-    public async Task<IActionResult> GetEmployers()
+    // Show all employers
+    public async Task<IActionResult> Index()
     {
         var employers = await _context.Employers.ToListAsync();
-
-        return Ok(employers);
+        return View(employers);
     }
 
-    
-    [HttpGet("{id}")]
-    public async Task<IActionResult> GetEmployerById(Guid id)
+    // Show employer details
+    public async Task<IActionResult> Details(Guid id)
     {
         var employer = await _context.Employers.FindAsync(id);
 
         if (employer == null)
         {
-            return NotFound("Employer not found");
+            return NotFound();
         }
 
-        return Ok(employer);
+        return View(employer);
     }
 
-    
-    [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateEmployer(Guid id, UpdateEmployerDto dto)
+    // Show edit page
+    [HttpGet]
+    public async Task<IActionResult> Edit(Guid id)
     {
         var employer = await _context.Employers.FindAsync(id);
 
         if (employer == null)
         {
-            return NotFound("Employer not found");
+            return NotFound();
+        }
+
+        var dto = new UpdateEmployerDto
+        {
+            CompanyName = employer.CompanyName,
+            Email = employer.Email,
+            Website = employer.Website,
+            PhoneNumber = employer.PhoneNumber
+        };
+
+        return View(dto);
+    }
+
+    // Save employer
+    [HttpPost]
+    public async Task<IActionResult> Edit(Guid id, UpdateEmployerDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(dto);
+        }
+
+        var employer = await _context.Employers.FindAsync(id);
+
+        if (employer == null)
+        {
+            return NotFound();
         }
 
         employer.CompanyName = dto.CompanyName;
@@ -56,24 +79,24 @@ public class EmployerController: ControllerBase
 
         await _context.SaveChangesAsync();
 
-        return Ok(employer);
+        return RedirectToAction(nameof(Index));
     }
 
-    
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteEmployer(Guid id)
+    // Delete employer
+    [HttpPost]
+    public async Task<IActionResult> Delete(Guid id)
     {
         var employer = await _context.Employers.FindAsync(id);
 
         if (employer == null)
         {
-            return NotFound("Employer not found");
+            return NotFound();
         }
 
         _context.Employers.Remove(employer);
 
         await _context.SaveChangesAsync();
 
-        return Ok("Employer deleted successfully");
+        return RedirectToAction(nameof(Index));
     }
 }

@@ -1,0 +1,67 @@
+@model JobApi.Dtos.UpdateJobDto
+
+@{
+    ViewData["Title"] = "Edit Job";
+}
+
+<h2>Edit Job</h2>
+
+<form asp-action="Edit" method="post">
+
+    <div class="mb-3">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" class="form-control"/>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CompanyName"></label>
+        <input asp-for="CompanyName" class="form-control"/>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Location"></label>
+        <input asp-for="Location" class="form-control"/>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Salary"></label>
+        <input asp-for="Salary" class="form-control"/>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EmploymentType"></label>
+        <select asp-for="EmploymentType" class="form-select">
+            <option>Full-Time</option>
+            <option>Part-Time</option>
+            <option>Internship</option>
+            <option>Contract</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Category"></label>
+        <input asp-for="Category" class="form-control"/>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ApplicationDeadline"></label>
+        <input asp-for="ApplicationDeadline"
+               type="date"
+               class="form-control"/>
+    </div>
+
+    <button class="btn btn-primary">
+        Save Changes
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>

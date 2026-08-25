@@ -1,59 +1,80 @@
+using JobApi.Dtos;
+using JobApi.Services;
+using Microsoft.AspNetCore.Mvc;
+
 namespace JobApi.Controllers;
 
-using JobApi.Models;
-using JobApi.Dtos;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Identity;
-using System.Security.Claims;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
-using System.IdentityModel.Tokens.Jwt;
-using JobApi.Services;
-using Microsoft.AspNetCore.Authorization;
+public class AuthController : Controller
+{
+    private readonly IAuthService _authService;
 
-[ApiController]
-[Route("api/[controller]")]
-public class AuthController(IAuthService authService): ControllerBase
-{   
-    
-    [HttpPost("register")]
-    public async Task<ActionResult<Applicant>> Register(RegisterApplicantDto request)
+    public AuthController(IAuthService authService)
     {
-        var applicant = await authService.RegisterAsync(request);
-        if (applicant is null)
-        {
-            return BadRequest("Username already exists");
-        }
-
-        return Ok(applicant);  
-    }   
-
-    [HttpPost("login")]
-    public async Task<ActionResult<string>> Login(LoginDto request)
-    {
-        var token = await authService.LoginAsync(request);
-        if(token is null)
-        {
-            return BadRequest("Invalid username or password"); 
-        }
-
-        return Ok(token);
-        
+        _authService = authService;
     }
 
-    [Authorize]
     [HttpGet]
-    public IActionResult AuthenticatedOnlyEndPoint()
+    public IActionResult Register()
     {
-        return Ok("you are authenticated!");
+        return View();
     }
 
-    [Authorize(Roles = "Admin")]
-    [HttpGet("admin")]
-    public IActionResult AdminOnlyEndPoints()
+    [HttpPost]
+    public async Task<IActionResult> Register(RegisterApplicantDto request)
     {
-        return Ok("you are admin");
+        if (!ModelState.IsValid)
+        {
+            return View(request);
+        }
+
+        var applicant = await _authService.RegisterAsync(request);
+
+        if (applicant == null)
+        {
+            ViewBag.Error = "Username already exists";
+            return View(request);
+        }
+
+        return RedirectToAction(nameof(Login));
     }
 
-    
-}  
+    [HttpGet]
+    public IActionResult Login()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Login(LoginDto request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(request);
+        }
+
+        var token = await _authService.LoginAsync(request);
+
+        if (token == null)
+        {
+            ViewBag.Error = "Invalid Username or Password";
+            return View(request);
+        }
+
+        Response.Cookies.Append("JwtToken", token, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = false, 
+            Expires = DateTimeOffset.UtcNow.AddDays(1)
+        });
+
+        return RedirectToAction("Index", "Home");
+    }
+
+
+    public IActionResult Logout()
+    {
+        Response.Cookies.Delete("JwtToken");
+
+        return RedirectToAction(nameof(Login));
+    }
+}

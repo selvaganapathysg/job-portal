@@ -1,0 +1,57 @@
+@model IEnumerable<JobApi.Models.Employer>
+
+@{
+    ViewData["Title"] = "Employers";
+}
+
+<h2 class="mb-4">Employers</h2>
+
+<div class="row">
+
+@foreach(var employer in Model)
+{
+    <div class="col-md-4 mb-4">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h4>@employer.CompanyName</h4>
+
+                <p class="text-muted">@employer.Email</p>
+
+                <p><strong>Website:</strong> @employer.Website</p>
+
+                <p><strong>Phone:</strong> @employer.PhoneNumber</p>
+
+                <a asp-action="Details"
+                   asp-route-id="@employer.Id"
+                   class="btn btn-primary">
+                    Details
+                </a>
+
+                <a asp-action="Edit"
+                   asp-route-id="@employer.Id"
+                   class="btn btn-warning">
+                    Edit
+                </a>
+
+                <form asp-action="Delete"
+                      asp-route-id="@employer.Id"
+                      method="post"
+                      class="d-inline">
+
+                    <button class="btn btn-danger">
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+</div>

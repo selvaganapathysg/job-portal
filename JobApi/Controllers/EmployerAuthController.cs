@@ -1,44 +1,80 @@
 using JobApi.Dtos;
-using JobApi.Models;
 using JobApi.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JobApi.Controllers;
 
-[ApiController]
-[Route("api/[Controller]")]
-public class EmployerAuthController(IEmployerAuthService authService): ControllerBase
+public class EmployerAuthController : Controller
 {
-    [HttpPost("register")]
-    public async Task<ActionResult<Employer>> Register(RegisterEmployerDto dto)
+    private readonly IEmployerAuthService _authService;
+
+    public EmployerAuthController(IEmployerAuthService authService)
     {
-        var employer = await authService.RegisterAsync(dto);
-        if (employer is null)
-        {
-            return BadRequest("Company already exists");
-        }
-
-        return Ok(employer); 
-    } 
-
-    [HttpPost("login")]
-    public async Task<ActionResult<string>> Login(LoginEmployerDto request)
-    {
-        var token = await authService.LoginAsync(request);
-        if(token is null)
-        {
-            return BadRequest("Invalid username or password"); 
-        }
-
-        return Ok(token);
-        
+        _authService = authService;
     }
 
-    [Authorize]
     [HttpGet]
-    public IActionResult AuthenticatedOnlyEndPoint()
+    public IActionResult Register()
     {
-        return Ok("you are authenticated!");
+        return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Register(RegisterEmployerDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(dto);
+        }
+
+        var employer = await _authService.RegisterAsync(dto);
+
+        if (employer == null)
+        {
+            ViewBag.Error = "Company already exists";
+            return View(dto);
+        }
+
+        return RedirectToAction(nameof(Login));
+    }
+
+    [HttpGet]
+    public IActionResult Login()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Login(LoginEmployerDto request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(request);
+        }
+
+        var token = await _authService.LoginAsync(request);
+
+        if (token == null)
+        {
+            ViewBag.Error = "Invalid Email or Password";
+            return View(request);
+        }
+
+        // Store JWT in Cookie
+        Response.Cookies.Append("JwtToken", token, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = false, // Change to true in production
+            Expires = DateTimeOffset.UtcNow.AddDays(1)
+        });
+
+        return RedirectToAction("Index", "Job");
+    }
+
+    public IActionResult Logout()
+    {
+        Response.Cookies.Delete("JwtToken");
+
+        return RedirectToAction(nameof(Login));
     }
 }

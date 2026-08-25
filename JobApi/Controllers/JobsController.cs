@@ -1,47 +1,58 @@
-using System.Reflection.Metadata.Ecma335;
+using System.Security.Claims;
+using JobApi.Data;
+using JobApi.Dtos;
+using JobApi.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace JobApi.Controllers;
 
-using Microsoft.AspNetCore.Mvc;
-using JobApi.Models;
-using JobApi.Data;
-using JobApi.Dtos;
-
-[ApiController]
-[Route("api/[Controller]")]
-public class Jobcontroller: ControllerBase
-{   
+public class JobController : Controller
+{
     private readonly AppDbContext _context;
 
-    public Jobcontroller(AppDbContext context)
+    public JobController(AppDbContext context)
     {
-        _context = context; 
+        _context = context;
     }
 
-    [HttpGet]
-    public IActionResult GetJobs()
+    public async Task<IActionResult> Index()
     {
-        var jobs = _context.Jobs.ToList();
+        var jobs = await _context.Jobs.ToListAsync();
+        return View(jobs);
+    }
 
-        return Ok(jobs);
-    }    
-
-    [HttpGet("{id}")]
-    public IActionResult GetJobById(int id)
+    public async Task<IActionResult> Details(int id)
     {
-        var job = _context.Jobs.Find(id);
+        var job = await _context.Jobs.FindAsync(id);
 
         if (job == null)
         {
-        return NotFound("Job not found");
+            return NotFound();
         }
 
-        return Ok(job);
+        return View(job);
     }
 
-    [HttpPost]
-    public async Task<IActionResult> CreateJob(CreateJobDto dto)
+    [Authorize(Roles = "Employer")]
+    [HttpGet]
+    public IActionResult Create()
     {
+        return View();
+    }
+
+    [Authorize(Roles = "Employer")]
+    [HttpPost]
+    public async Task<IActionResult> Create(CreateJobDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(dto);
+        }
+
+        var employerId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+
         var job = new Job
         {
             Title = dto.Title,
@@ -52,25 +63,57 @@ public class Jobcontroller: ControllerBase
             EmploymentType = dto.EmploymentType,
             ApplicationDeadline = dto.ApplicationDeadline,
             Category = dto.Category,
-            IsPublished  = true
-            
+            IsPublished = true,
+
+            EmployerId = employerId
         };
 
         _context.Jobs.Add(job);
-
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetJobById),new {id = job.Id},job);
+        return RedirectToAction(nameof(Index));
     }
 
-    [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateJob(int id, UpdateJobDto dto)
+    [Authorize(Roles = "Employer")]
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
     {
         var job = await _context.Jobs.FindAsync(id);
 
-        if(job == null)
+        if (job == null)
         {
-            return NotFound("job not found");
+            return NotFound();
+        }
+
+        var dto = new UpdateJobDto
+        {
+            Title = job.Title,
+            Description = job.Description,
+            CompanyName = job.CompanyName,
+            Location = job.Location,
+            Salary = job.Salary,
+            EmploymentType = job.EmploymentType,
+            ApplicationDeadline = job.ApplicationDeadline,
+            Category = job.Category
+        };
+
+        return View(dto);
+    }
+
+    [Authorize(Roles = "Employer")]
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, UpdateJobDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(dto);
+        }
+
+        var job = await _context.Jobs.FindAsync(id);
+
+        if (job == null)
+        {
+            return NotFound();
         }
 
         job.Title = dto.Title;
@@ -84,23 +127,23 @@ public class Jobcontroller: ControllerBase
 
         await _context.SaveChangesAsync();
 
-        return Ok(job);
+        return RedirectToAction(nameof(Index));
     }
 
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteJob(int id)
+    [Authorize(Roles = "Employer")]
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id)
     {
         var job = await _context.Jobs.FindAsync(id);
 
-        if(job == null)
+        if (job == null)
         {
-            return NotFound("job not found");
+            return NotFound();
         }
 
         _context.Jobs.Remove(job);
-
         await _context.SaveChangesAsync();
 
-        return Ok("job deleted successfully");
+        return RedirectToAction(nameof(Index));
     }
 }

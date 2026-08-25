@@ -1,0 +1,99 @@
+@model IEnumerable<JobApi.Models.Job>
+
+@{
+    ViewData["Title"] = "Jobs";
+}
+
+<h2 class="mb-4">Available Jobs</h2>
+
+@if (User.IsInRole("Employer"))
+{
+    <a asp-action="Create" class="btn btn-success mb-4">
+        + Post New Job
+    </a>
+}
+
+<div class="row">
+
+@foreach (var job in Model)
+{
+    <div class="col-md-6 mb-4">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h4>@job.Title</h4>
+
+                <h6 class="text-primary">@job.CompanyName</h6>
+
+                <p>@job.Description</p>
+
+                <p><strong>Location:</strong> @job.Location</p>
+
+                <p><strong>Salary:</strong> ₹@job.Salary</p>
+
+                <p><strong>Category:</strong> @job.Category</p>
+
+                <p><strong>Employment:</strong> @job.EmploymentType</p>
+
+                <a asp-action="Details"
+                   asp-route-id="@job.Id"
+                   class="btn btn-primary">
+                    Details
+                </a>
+
+                @if (User.IsInRole("Applicant"))
+                {
+                    <form asp-controller="Application"
+                          asp-action="Apply"
+                          method="post"
+                          class="d-inline">
+
+                        <input type="hidden"
+                               name="jobId"
+                               value="@job.Id" />
+
+                        <button class="btn btn-success">
+                            Apply Now
+                        </button>
+
+                    </form>
+                }
+
+                @if (User.IsInRole("Employer"))
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@job.Id"
+                       class="btn btn-warning">
+                        Edit
+                    </a>
+
+                    <form asp-action="Delete"
+                          asp-route-id="@job.Id"
+                          method="post"
+                          class="d-inline">
+
+                        <button class="btn btn-danger"
+                                onclick="return confirm('Delete this job?')">
+                            Delete
+                        </button>
+
+                    </form>
+
+                    <a asp-controller="Application"
+                       asp-action="Applicants"
+                       asp-route-jobId="@job.Id"
+                       class="btn btn-info">
+                        View Applicants
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+</div>

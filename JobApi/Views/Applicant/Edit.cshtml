@@ -1,0 +1,84 @@
+@model JobApi.Dtos.UpdateApplicantDto
+
+<div class="row justify-content-center">
+
+<div class="col-md-8">
+
+<div class="card p-5">
+
+<h2 class="mb-4">
+
+Edit Profile
+
+</h2>
+
+<form asp-action="Edit" method="post">
+
+<div class="mb-3">
+
+<label class="form-label">
+
+Full Name
+
+</label>
+
+<input asp-for="FullName" class="form-control"/>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">
+
+Email
+
+</label>
+
+<input asp-for="Email" class="form-control"/>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">
+
+Phone Number
+
+</label>
+
+<input asp-for="PhoneNumber" class="form-control"/>
+
+</div>
+
+<div class="mb-4">
+
+<label class="form-label">
+
+Resume URL
+
+</label>
+
+<input asp-for="ResumeUrl" class="form-control"/>
+
+</div>
+
+<button class="btn btn-primary">
+
+Update Profile
+
+</button>
+
+<a asp-action="Index"
+class="btn btn-secondary">
+
+Cancel
+
+</a>
+
+</form>
+
+</div>
+
+</div>
+
+</div>

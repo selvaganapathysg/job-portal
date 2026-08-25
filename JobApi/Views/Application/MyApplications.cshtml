@@ -1,0 +1,79 @@
+@model IEnumerable<JobApi.Models.Application>
+
+@{
+    ViewData["Title"] = "My Applications";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">My Applications</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You haven't applied for any jobs yet.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-hover shadow">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Job</th>
+                    <th>Company</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            @foreach(var application in Model)
+            {
+                <tr>
+
+                    <td>@application.Job?.Title</td>
+
+                    <td>@application.Job?.CompanyName</td>
+
+                    <td>@application.AppliedOn.ToShortDateString()</td>
+
+                    <td>
+
+                        @if(application.Status=="Pending")
+                        {
+                            <span class="badge bg-warning">
+                                Pending
+                            </span>
+                        }
+                        else if(application.Status=="Shortlisted")
+                        {
+                            <span class="badge bg-primary">
+                                Shortlisted
+                            </span>
+                        }
+                        else if(application.Status=="Selected")
+                        {
+                            <span class="badge bg-success">
+                                Selected
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">
+                                Rejected
+                            </span>
+                        }
+
+                    </td>
+
+                </tr>
+            }
+
+            </tbody>
+
+        </table>
+    }
+
+</div>

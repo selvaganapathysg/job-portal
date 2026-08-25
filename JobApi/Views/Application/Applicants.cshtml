@@ -1,0 +1,99 @@
+@model IEnumerable<JobApi.Models.Application>
+
+@{
+    ViewData["Title"] = "Applicants";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Applicants</h2>
+
+    @if(!Model.Any())
+    {
+        <div class="alert alert-info">
+            No applicants yet.
+        </div>
+    }
+    else
+    {
+
+        <table class="table table-striped table-bordered shadow">
+
+            <thead class="table-dark">
+
+                <tr>
+
+                    <th>Name</th>
+
+                    <th>Email</th>
+
+                    <th>Phone</th>
+
+                    <th>Applied On</th>
+
+                    <th>Status</th>
+
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            @foreach(var applicant in Model)
+            {
+
+                <tr>
+
+                    <td>@applicant.Applicant?.FullName</td>
+
+                    <td>@applicant.Applicant?.Email</td>
+
+                    <td>@applicant.Applicant?.PhoneNumber</td>
+
+                    <td>@applicant.AppliedOn.ToShortDateString()</td>
+
+                    <td>@applicant.Status</td>
+
+                    <td>
+
+                        <form asp-action="UpdateStatus"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="id"
+                                   value="@applicant.Id"/>
+
+                            <select name="status"
+                                    class="form-select">
+
+                                <option>Pending</option>
+
+                                <option>Shortlisted</option>
+
+                                <option>Selected</option>
+
+                                <option>Rejected</option>
+
+                            </select>
+
+                            <button class="btn btn-success btn-sm mt-2">
+                                Update
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+            }
+
+            </tbody>
+
+        </table>
+
+    }
+
+</div>

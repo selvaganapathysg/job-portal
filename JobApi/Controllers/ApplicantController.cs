@@ -5,45 +5,67 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JobApi.Controllers;
 
-[ApiController]
-[Route("api/[Controller]")]
-public class ApplicantController: ControllerBase
+public class ApplicantController : Controller
 {
     private readonly AppDbContext _context;
+
     public ApplicantController(AppDbContext context)
     {
         _context = context;
     }
 
-    [HttpGet]
-    public async Task<IActionResult> GetApplicant()
+    public async Task<IActionResult> Index()
     {
         var applicants = await _context.Applicants.ToListAsync();
-
-        return Ok(applicants);
+        return View(applicants);
     }
 
-    [HttpGet("{id}")]
-    public async Task<IActionResult> GetApplicantById(Guid id)
+    public async Task<IActionResult> Details(Guid id)
     {
         var applicant = await _context.Applicants.FindAsync(id);
 
-        if(applicant == null)
+        if (applicant == null)
         {
-            return NotFound("applicant is null");
+            return NotFound();
         }
 
-        return Ok(applicant);
+        return View(applicant);
     }
 
-    [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateApplicant(Guid id, UpdateApplicantDto dto)
+    [HttpGet]
+    public async Task<IActionResult> Edit(Guid id)
     {
         var applicant = await _context.Applicants.FindAsync(id);
 
-        if(applicant == null)
+        if (applicant == null)
         {
-            return NotFound("applicant not found");
+            return NotFound();
+        }
+
+        var dto = new UpdateApplicantDto
+        {
+            FullName = applicant.FullName,
+            Email = applicant.Email,
+            PhoneNumber = applicant.PhoneNumber,
+            ResumeUrl = applicant.ResumeUrl
+        };
+
+        return View(dto);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(Guid id, UpdateApplicantDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(dto);
+        }
+
+        var applicant = await _context.Applicants.FindAsync(id);
+
+        if (applicant == null)
+        {
+            return NotFound();
         }
 
         applicant.FullName = dto.FullName;
@@ -53,6 +75,6 @@ public class ApplicantController: ControllerBase
 
         await _context.SaveChangesAsync();
 
-        return Ok(applicant);
+        return RedirectToAction(nameof(Index));
     }
 }

@@ -1,0 +1,65 @@
+@model JobApi.Dtos.LoginDto
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-5">
+
+            <div class="card shadow-lg">
+
+                <div class="card-header bg-success text-white text-center">
+                    <h3>Applicant Login</h3>
+                </div>
+
+                <div class="card-body">
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+                    <form asp-action="Login" method="post">
+
+                        <div class="mb-3">
+                            <label asp-for="username" class="form-label"></label>
+                            <input asp-for="username" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="password" class="form-label"></label>
+                            <input asp-for="password"
+                                   type="password"
+                                   class="form-control" />
+                        </div>
+
+                        <button class="btn btn-success w-100">
+                            Login
+                        </button>
+
+                    </form>
+
+                    <hr />
+
+                    <p class="text-center">
+                        Don't have an account?
+                        <a asp-action="Register">
+                            Register
+                        </a>
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

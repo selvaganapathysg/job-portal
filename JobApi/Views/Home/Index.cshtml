@@ -1,0 +1,76 @@
+@model IEnumerable<JobApi.Models.Job>
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="bg-primary text-white p-5 rounded mb-5 text-center">
+
+    <h1>Job Portal</h1>
+
+    <p class="lead">
+        Find your dream job or hire the best candidates.
+    </p>
+
+    <form asp-action="Search" method="get" class="row justify-content-center mt-4">
+
+        <div class="col-md-6">
+            <input type="text"
+                   name="search"
+                   class="form-control"
+                   placeholder="Search jobs, company, category..." />
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-warning w-100">
+                Search
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<h2 class="mb-4">Latest Jobs</h2>
+
+<div class="row">
+
+@foreach(var job in Model)
+{
+    <div class="col-md-4 mb-4">
+
+        <div class="card shadow h-100">
+
+            <div class="card-body">
+
+                <h4>@job.Title</h4>
+
+                <h6 class="text-primary">@job.CompanyName</h6>
+
+                <p>@job.Description</p>
+
+                <p><strong>Location:</strong> @job.Location</p>
+
+                <p><strong>Salary:</strong> ₹@job.Salary</p>
+
+                <p><strong>Category:</strong> @job.Category</p>
+
+            </div>
+
+            <div class="card-footer bg-white">
+
+                <a asp-controller="Job"
+                   asp-action="Details"
+                   asp-route-id="@job.Id"
+                   class="btn btn-primary">
+                    View Details
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+</div>
